@@ -34,7 +34,7 @@ def compute_diagnostics(logits, targets):
     g32 = _logit_gradient(logits, targets, torch.float32)
     g64 = _logit_gradient(logits, targets, torch.float64)
 
-    # Use the SAME detection rule as the actual FP64M intervention.
+    # Use the same detection rule as the actual FP64M intervention.
     mask = detect_zero_gradients_fp32(logits, targets)
     mask_matrix = torch.zeros_like(g64, dtype=torch.bool)
     mask_matrix.scatter_(1, targets.long()[:, None], mask[:, None])
@@ -42,7 +42,6 @@ def compute_diagnostics(logits, targets):
     g64m = g64.masked_fill(mask_matrix, 0.0)
     removed_nonzero = mask & (g64.gather(1, targets.long()[:, None]).squeeze(1) != 0)
 
-    # Both g32 and g64 are calculated using mean CE. The RMS normalization
     def rms_distance(a, b):
         return ((a - b).square().sum() / a.shape[0]).sqrt().item()
 
